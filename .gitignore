@@ -1,0 +1,16 @@
+*
+!.gitignore
+!README.md
+!requirements.txt
+!src/
+!src/*.py
+!tests/
+!tests/test_*.py
+!config/
+!config/*.py
+!review/
+!review/index.html
+!review/app.js
+!review/style.css
+!docs/
+!docs/review.png
