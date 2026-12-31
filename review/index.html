@@ -2,63 +2,180 @@
 <html lang="en-CA">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>T4 | Document review</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>T4 Review | Document workspace</title>
+    <link
+      rel="preload"
+      href="/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
   <body>
     <header>
-      <div class="wrap toolbar">
-        <strong><span class="logo">T4</span> Document Review</strong>
-        <button id="open">Open pipeline JSON</button
-        ><input hidden id="file" type="file" accept=".json" />
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="9" fill="#5546dd" />
+            <path fill="#c4bdff" d="M8 8h13l6 6v14H8z" />
+            <path fill="white" d="M12 8h9v6h6v14H12z" />
+            <path
+              d="m15 20 3 3 5-6"
+              fill="none"
+              stroke="#5546dd"
+              stroke-width="2.3"
+            />
+          </svg>
+          T4 Review
+        </div>
+        <span class="local"
+          ><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 15v2" />
+          </svg>
+          Local workspace</span
+        >
+        <div class="actions">
+          <button id="open">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 16V3M7 8l5-5 5 5" />
+            </svg>
+            Open JSON
+          </button>
+          <input hidden id="file" type="file" accept=".json" />
+          <button class="primary" id="download" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 3v13m-5-5 5 5 5-5" />
+            </svg>
+            Export decisions
+          </button>
+        </div>
       </div>
     </header>
     <main class="wrap">
-      <p id="source">Local workspace</p>
-      <div class="toolbar">
-        <h1>Review amounts</h1>
-        <button id="download" disabled>Export decisions</button>
+      <div class="heading">
+        <div>
+          <div class="doc">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h5" /></svg
+            ><span id="source">Local file</span
+            ><span id="demo" hidden>Fictional example</span>
+          </div>
+          <h1>Review amounts</h1>
+          <p id="message" role="status">Loading example…</p>
+        </div>
+        <div class="progress">
+          <div>Review progress <b id="fraction"></b></div>
+          <div id="segments" aria-hidden="true"></div>
+        </div>
       </div>
-      <p id="message" role="status">Loading example…</p>
       <div class="layout">
-        <section aria-label="Amounts">
-          <div class="toolbar tabs">
-            <button aria-pressed="true" id="all">All boxes</button
-            ><button aria-pressed="false" id="pending">Needs review</button>
+        <section aria-label="Amounts" class="panel">
+          <div class="filterbar">
+            <h2>Extracted fields</h2>
+            <div class="tabs">
+              <button aria-pressed="true" id="all">All boxes</button>
+              <button aria-pressed="false" id="pending">Needs review</button>
+            </div>
+          </div>
+          <div class="columns" aria-hidden="true">
+            <span>Box</span><span>Field name</span><span>Amount (CAD)</span
+            ><span>Status</span>
           </div>
           <div id="rows"></div>
+          <div id="totals" class="totals"></div>
         </section>
-        <aside>
-          <p class="eyebrow">Field details</p>
-          <h2 id="label"></h2>
-          <dl>
-            <dt>OCR + rules</dt>
-            <dd id="ocr"></dd>
-            <dt>Visual check</dt>
-            <dd id="visual"></dd>
-          </dl>
-          <p id="reason"></p>
-          <p id="original"></p>
-          <form id="decision">
-            <label for="amount">Amount on original slip</label>
-            <input
-              id="amount"
-              inputmode="decimal"
-              autocomplete="off"
-              required
-              pattern="[0-9]{1,10}[.][0-9]{2}"
-              title="Use up to 10 digits, a decimal point and two digits for cents"
-            />
-            <button class="primary">Confirm amount</button>
-          </form>
-          <button id="undo" hidden>Undo confirmation</button>
+        <aside class="panel" hidden aria-labelledby="label">
+          <div class="field-head">
+            <div>
+              <span id="box"></span><span id="state" class="badge"></span>
+            </div>
+            <h2 id="label"></h2>
+          </div>
+          <div class="field-body">
+            <dl>
+              <div>
+                <dt>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                      d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5m2-4h14m-11-4h8M8 16h8"
+                    />
+                  </svg>
+                  OCR + rules
+                </dt>
+                <dd id="ocr"></dd>
+              </div>
+              <div>
+                <dt>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path
+                      d="M2 12Q12 -3 22 12Q12 27 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"
+                    />
+                  </svg>
+                  Visual check
+                </dt>
+                <dd id="visual"></dd>
+              </div>
+            </dl>
+            <div class="notice">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 8v5m0 3v.2M12 2a10 10 0 1 0 .01 0" />
+              </svg>
+              <p id="reason"></p>
+            </div>
+            <div id="slip">
+              <div>
+                <small>Fictional slip</small><strong id="slip-title"></strong>
+              </div>
+              <output id="original"></output>
+            </div>
+            <form id="decision">
+              <label for="amount">Amount on original slip</label>
+              <div class="money">
+                <span>$</span
+                ><input
+                  id="amount"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  required
+                  pattern="[0-9]{1,10}[.][0-9]{2}"
+                  title="Use up to 10 digits, a decimal point and two digits for cents"
+                  aria-describedby="format"
+                /><span>CAD</span>
+              </div>
+              <small id="format"
+                >Enter dollars and cents, for example 1234.56.</small
+              >
+              <button class="primary">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+                Confirm amount
+              </button>
+            </form>
+            <div id="confirmation" hidden>
+              <p id="amount-saved"></p>
+              <button id="undo">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 10h11a5 5 0 0 1 0 10h-3M9 5l-5 5 5 5" />
+                </svg>
+                Undo confirmation
+              </button>
+            </div>
+            <button id="next" hidden>Next unresolved field</button>
+          </div>
         </aside>
       </div>
       <footer>
-        Amounts only · Changes stay in this tab until exported. Review against
-        the original document. This tool does not file returns.
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 15v2" />
+        </svg>
+        <span
+          >Files stay in this browser. Export your decisions before leaving.
+          This workspace does not file returns.</span
+        >
       </footer>
     </main>
   </body>

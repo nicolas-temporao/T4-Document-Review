@@ -6,8 +6,10 @@ from pathlib import Path
 from src.reconciler import reconcile_t4
 
 ROOT = Path(__file__).resolve().parents[1] / "review"
-ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-          "/style.css": ("style.css", "text/css")}
+ASSETS = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+          "/style.css": ("style.css", "text/css"),
+          "/geist.woff2": ("geist.woff2", "font/woff2"),
+          "/OFL-Geist.txt": ("OFL-Geist.txt", "text/plain")}
 
 
 def sample():
@@ -29,7 +31,7 @@ def sample():
     _, decisions = reconcile_t4(rules, {"status": "ok", "fields": visual})
     return {
         "decisions": {key: decisions[key] for key in fields},
-        "example": {"box_16_cpp_contributions": "2610.55", "box_22_income_tax_deducted": "7140.50"},
+        "example": {key: decisions[key]["rule_value"] for key in fields},
     }
 
 
@@ -37,14 +39,14 @@ class ReviewHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/example.json":
             body = json.dumps(sample()).encode()
-            content_type = "application/json"
+            content_type = "application/json; charset=utf-8"
         elif self.path in ASSETS:
             filename, content_type = ASSETS[self.path]
             body = (ROOT / filename).read_bytes()
         else:
             return self.send_error(404)
         self.send_response(200)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy",
